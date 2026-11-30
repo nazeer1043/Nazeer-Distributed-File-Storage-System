@@ -69,7 +69,7 @@ func (a *App) MetricsHandler(w http.ResponseWriter, r *http.Request) {
 	activeCount := len(healthyNodes)
 	totalCount := len(a.Servers)
 
-	var totalFiles int = 0
+	totalFiles := 0
 	var totalBytes int64 = 0
 
 	for _, srv := range a.Servers {

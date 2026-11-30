@@ -204,7 +204,7 @@ func (gs *GDriveStore) DownloadFile(key string) (io.ReadCloser, error) {
 	}
 
 	fileID := r.Files[0].Id
-	resp, err := gs.service.Files.Get(fileID).SupportsAllDrives(true).SupportsTeamDrives(true).Download()
+	resp, err := gs.service.Files.Get(fileID).SupportsAllDrives(true).SupportsTeamDrives(true).Download() //nolint:bodyclose // caller closes returned resp.Body
 	if err != nil {
 		return nil, fmt.Errorf("failed to download file from Google Drive: %w", err)
 	}

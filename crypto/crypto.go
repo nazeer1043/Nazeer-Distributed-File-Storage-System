@@ -327,6 +327,8 @@ func DecryptGCM(key, ciphertext []byte) ([]byte, error) {
 
 // copyStream is the legacy CTR streaming helper, kept for compatibility with bugfixes applied:
 // returns the actual write error on destination failure, and tracks exact byte count.
+//
+//nolint:unused // kept for legacy compatibility
 func copyStream(stream cipher.Stream, blockSize int, src io.Reader, dst io.Writer) (int, error) {
 	var (
 		buf = make([]byte, 1024*32)

@@ -66,7 +66,9 @@ func HMACClusterHandshake(clusterSecret string) HandshakeFunc {
 			respRecv := mac(challengeRecv)
 
 			// 4. Send challengeInit (32B) + respRecv (32B) = 64 bytes
-			payload := append(challengeInit, respRecv...)
+			payload := make([]byte, 0, len(challengeInit)+len(respRecv))
+			payload = append(payload, challengeInit...)
+			payload = append(payload, respRecv...)
 			if _, err := p.Write(payload); err != nil {
 				return fmt.Errorf("initiator failed to send handshake response: %w", err)
 			}

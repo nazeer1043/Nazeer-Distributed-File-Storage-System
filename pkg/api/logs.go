@@ -55,8 +55,8 @@ func (a *App) LogsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	globalLogBuffer.mu.RLock()
-	logs := make([]LogEntry, len(globalLogBuffer.entries))
-	copy(logs, globalLogBuffer.entries)
+	logs := make([]LogEntry, 0, len(globalLogBuffer.entries))
+	logs = append(logs, globalLogBuffer.entries...)
 	globalLogBuffer.mu.RUnlock()
 
 	// If in-memory buffer is empty, query historical audit logs from MySQL
