@@ -556,8 +556,14 @@ func (s *FileServer) loop() {
 func (s *FileServer) handleMessage(from string, msg *Message, streamID uint64) error {
 	switch v := msg.Payload.(type) {
 	case MessageStoreFile:
+		// Register stream data channel synchronously before returning to loop()
+		// so subsequent stream chunk frames are never dropped before the goroutine starts.
+		dataCh := make(chan []byte, 32)
+		s.dataMu.Lock()
+		s.dataChs[v.StreamID] = dataCh
+		s.dataMu.Unlock()
 		go func() {
-			if err := s.handleMessageStoreFile(from, v); err != nil {
+			if err := s.handleMessageStoreFile(from, v, dataCh); err != nil {
 				log.Printf("[%s] handle store file error: %v\n", s.Transport.Addr(), err)
 			}
 		}()
@@ -621,23 +627,17 @@ func (s *FileServer) handleMessageGetFile(from string, msg MessageGetFile) error
 	return nil
 }
 
-func (s *FileServer) handleMessageStoreFile(from string, msg MessageStoreFile) error {
-	peer, ok := s.getPeer(from)
-	if !ok {
-		return fmt.Errorf("peer (%s) could not be found in peers map", from)
-	}
-
-	// Prepare data channel to receive framed stream chunks
-	dataCh := make(chan []byte, 32)
-	s.dataMu.Lock()
-	s.dataChs[msg.StreamID] = dataCh
-	s.dataMu.Unlock()
-
+func (s *FileServer) handleMessageStoreFile(from string, msg MessageStoreFile, dataCh chan []byte) error {
 	defer func() {
 		s.dataMu.Lock()
 		delete(s.dataChs, msg.StreamID)
 		s.dataMu.Unlock()
 	}()
+
+	peer, ok := s.getPeer(from)
+	if !ok {
+		return fmt.Errorf("peer (%s) could not be found in peers map", from)
+	}
 
 	f, err := s.Storage.OpenFileForWriting(s.ID, msg.Key)
 	if err != nil {
