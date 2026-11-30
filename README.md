@@ -134,3 +134,9 @@ See [`STATUS.md`](STATUS.md) for current engineering limits and design trade-off
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Acknowledgments
+
+Originally forked/adapted from [yigithankarabulut/distributed-file-storage](https://github.com/yigithankarabulut/distributed-file-storage) (core P2P transport and storage foundation), and substantially extended with a full web console, REST & serverless APIs, authentication/CSRF/rate limiting, streaming multipart uploads, MySQL metadata persistence, framed peer authentication, Prometheus observability, Docker deployment, and production documentation.
